@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - TG Earning</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f8f9fc; margin: 0; padding: 0; }
+    .admin-panel { max-width: 800px; margin: 20px auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    h2 { text-align: center; }
+    section { margin-bottom: 20px; }
+    input { width: 90%; padding: 10px; margin: 5px 0; border: 1px solid #ddd; border-radius: 6px; }
+    button { background: #2575fc; color: white; border: none; padding: 10px 15px; border-radius: 8px; cursor: pointer; }
+    #userList { border: 1px solid #ddd; padding: 10px; background: #fafafa; max-height: 200px; overflow-y: auto; }
+  </style>
+</head>
+<body>
+  <div class="admin-panel">
+    <h2>Admin Dashboard</h2>
+
+    <section>
+      <h3>Add Telegram Task</h3>
+      <input type="text" id="tgLink" placeholder="TG Channel Link">
+      <input type="number" id="tgReward" placeholder="Reward (coins)">
+      <button onclick="addTGTask()">Add Task</button>
+    </section>
+
+    <section>
+      <h3>Set Withdraw Method</h3>
+      <input type="text" id="methodName" placeholder="Payment Method">
+      <input type="number" id="minLimit" placeholder="Min Limit">
+      <input type="number" id="maxLimit" placeholder="Max Limit">
+      <button onclick="addWithdrawMethod()">Save Method</button>
+    </section>
+
+    <section>
+      <h3>Users Data</h3>
+      <div id="userList"></div>
+    </section>
+  </div>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js"></script>
+
+  <script>
+    // 🔹 Firebase Config (এখানে নিজের config বসাও)
+    const firebaseConfig = {
+  apiKey: "AIzaSyAWg8AzbCG8xH0ksV5He4ijDxLHVuiRXJo",
+  authDomain: "tm-mini-app.firebaseapp.com",
+  projectId: "tm-mini-app",
+  storageBucket: "tm-mini-app.firebasestorage.app",
+  messagingSenderId: "865433378323",
+  appId: "1:865433378323:web:111822150253bd3342a9e6"
+    };
+
+    const app = firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    // 🔹 Admin Functions
+    function addTGTask() {
+      let link = document.getElementById("tgLink").value;
+      let reward = document.getElementById("tgReward").value;
+      db.collection("tgTasks").add({ link, reward });
+      alert("TG Task Added");
+    }
+
+    function addWithdrawMethod() {
+      let method = document.getElementById("methodName").value;
+      let min = document.getElementById("minLimit").value;
+      let max = document.getElementById("maxLimit").value;
+      db.collection("withdrawMethods").add({ method, min, max });
+      alert("Withdraw Method Added");
+    }
+
+    function loadUsers() {
+      db.collection("users").get().then(snapshot => {
+        let html = "";
+        snapshot.forEach(doc => {
+          let u = doc.data();
+          html += `<p><b>${u.name || "No Name"}</b> - Balance: ${u.balance || 0}</p>`;
+        });
+        document.getElementById("userList").innerHTML = html;
+      });
+    }
+
+    loadUsers();
+  </script>
+</body>
+</html>
